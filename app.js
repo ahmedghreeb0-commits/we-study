@@ -337,13 +337,14 @@
   /* ---------------- الدرس ---------------- */
   function videoBlock(url) {
     if (!url) {
-      return '<div class="video"><div class="ph">لم يُضف فيديو لهذا الدرس بعد.<br>ضعه في عمود <b>video_url</b> في ورقة Lessons.</div></div>';
+      return '<div class="video empty"><div class="ph"><div>لم يُضف فيديو لهذا الدرس بعد.<br>' +
+        'ضع الرابط في عمود <bdi dir="ltr">video_url</bdi> في ورقة <bdi dir="ltr">Lessons</bdi>.</div></div></div>';
     }
     var id = '';
     var m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
     if (m) id = m[1];
     if (id) return '<div class="video"><iframe src="https://www.youtube.com/embed/' + esc(id) + '?rel=0" allowfullscreen loading="lazy" title="فيديو الدرس"></iframe></div>';
-    return '<div class="video"><div class="ph">رابط الفيديو: <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#9ee">' + esc(url) + '</a></div></div>';
+    return '<div class="video empty"><div class="ph"><div>رابط الفيديو: <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#9ee"><bdi dir="ltr">' + esc(url) + '</bdi></a></div></div></div>';
   }
 
   async function viewLesson(id) {
@@ -357,7 +358,7 @@
       '</div>' +
       videoBlock(l.videoUrl) +
       (l.summary ? '<div class="card" style="margin-bottom:16px"><h3>ملخص الدرس</h3><p class="summary">' + esc(l.summary) + '</p></div>' : '') +
-      (l.bookPages ? '<div style="margin-bottom:16px"><span class="bookpages">📖 صفحات الكتاب: ' + esc(l.bookPages) + '</span></div>' : '') +
+      (l.bookPages ? '<div style="margin-bottom:16px"><span class="bookpages">' + ico('book', 15) + ' صفحات الكتاب: ' + esc(l.bookPages) + '</span></div>' : '') +
       '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">' +
         '<div class="card">' +
           '<h3>اختبار الدرس</h3>' +
