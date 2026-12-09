@@ -289,25 +289,41 @@
       '</div>' +
       '<h2>الوحدات المتاحة</h2>' +
       (cards ? '<div class="grid subjects">' + cards + '</div>' : '<div class="card empty">لا توجد وحدات بعد. أضف صفوفًا في ورقة Subjects.</div>') +
-      (me.curriculum ? curriculumMap(me.curriculum) : '')
+      (function () {
+        var list = me.curriculum || (window.STUDY_CONTENT && window.STUDY_CONTENT.curriculum) || null;
+        return list ? curriculumMap(list) : '';
+      })()
     ));
   }
 
   function curriculumMap(list) {
-    var rows = list.map(function (u) {
+    function row(u) {
       var chip = u.status === 'ready' ? '<span class="chip ok">متاحة الآن</span>'
         : u.status === 'next' ? '<span class="chip warn">التالية</span>'
         : '<span class="chip gray">قريبًا</span>';
+      var sub = arLessons(u.lessons) + (u.page ? ' · تبدأ من ص ' + num(u.page) : '');
       var inner = '<span class="un">' + num(u.n) + '</span>' +
-        '<span class="ut"><b>' + fmt(u.title) + '</b>' +
-          '<span>' + arLessons(u.lessons) + ' · تبدأ من ص ' + num(u.page) + '</span></span>' + chip;
+        '<span class="ut"><b>' + fmt(u.title) + '</b><span>' + sub + '</span></span>' + chip;
       return u.sid
         ? '<a class="umap-row on" href="#/s/' + encodeURIComponent(u.sid) + '">' + inner + '</a>'
         : '<div class="umap-row">' + inner + '</div>';
-    }).join('');
-    return '<h2 style="margin-top:26px">خريطة المنهج — 13 وحدة</h2>' +
-      '<div class="card umap">' + rows + '</div>' +
-      '<p class="sub" style="margin-top:10px">المنهج كما في كتاب الوزارة (218 صفحة، 62 درسًا في الترم الأول). الوحدة المتاحة الآن كاملة بشرح واختبارات، والباقي يُضاف تباعًا.</p>';
+    }
+    var track = list.filter(function (u) { return u.track; });
+    var general = list.filter(function (u) { return !u.track; });
+    var out = '';
+    if (track.length) {
+      out += '<h2 style="margin-top:26px">مسار البرمجة والذكاء الاصطناعي</h2>' +
+        '<div class="card umap">' + track.map(row).join('') + '</div>' +
+        '<p class="sub" style="margin-top:10px">هذا هو مسار المنصة: دروس وتدريبات البرمجة والذكاء الاصطناعي، وحدة وحدة، كل وحدة بشرح كامل وبنك أسئلة وامتحان.</p>';
+    }
+    if (general.length) {
+      out += '<details class="card umap" style="margin-top:22px">' +
+        '<summary style="cursor:pointer;padding:16px;font-weight:700;font-size:16px">وحدات عامة (خارج المسار) · ' + num(general.length) + ' وحدة</summary>' +
+        '<div style="padding:0 0 6px">' + general.map(row).join('') + '</div>' +
+        '<p class="sub" style="padding:0 16px 14px">وحدات كتاب الوزارة العامة. محتوى الوحدة 1 و2 كامل ومتاح من هنا، والباقي يُضاف تباعًا بعد مسار البرمجة والذكاء الاصطناعي.</p>' +
+        '</details>';
+    }
+    return out;
   }
 
   /* ---------------- المادة ---------------- */
