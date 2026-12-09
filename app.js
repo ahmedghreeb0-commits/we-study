@@ -3,6 +3,7 @@
   'use strict';
 
   var API_KEY = 'we_api_url';
+  var FULL_VIDEO = 'https://youtu.be/QV7A_Sr6ZHA';
   var TOKEN_KEY = 'we_token';
 
   var S = {
@@ -396,6 +397,7 @@
         '<p class="sub">' + fmt(l.subjectName) + (l.bookPages ? ' · الكتاب ' + esc(l.bookPages) : '') + '</p></div>' +
         (l.done ? '<span class="chip ok">تم إنهاء الدرس ✓</span>' : '') +
       '</div>' +
+      '<a class="btn ghost" style="margin-bottom:14px;display:inline-flex;gap:8px" href="' + FULL_VIDEO + '" target="_blank" rel="noopener">▶ شاهد الشرح الكامل للمنهج (2:09:29)</a>' +
       (l.videoUrl || !window.StudyLocal ? videoBlock(l.videoUrl) : '') +
       (l.summary ? '<div class="card" style="margin-bottom:16px"><h3>ملخص الدرس</h3><p class="summary">' + esc(l.summary) + '</p></div>' : '') +
       (l.bodyHtml ? '<div class="card" style="margin-bottom:16px">' + l.bodyHtml + '</div>' : '') +
