@@ -106,6 +106,14 @@
   function quizName(kind) {
     return kind === 'final' ? 'الامتحان الشامل' : kind === 'practice' ? 'تدريب سريع' : 'اختبار الدرس';
   }
+  function arLessons(n) {
+    n = Number(n) || 0;
+    return n === 1 ? 'درس واحد' : n === 2 ? 'درسان' : n <= 10 ? n + ' دروس' : n + ' درسًا';
+  }
+  function arQuestions(n) {
+    n = Number(n) || 0;
+    return n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : n <= 10 ? n + ' أسئلة' : n + ' سؤالًا';
+  }
   /* يعزل مقاطع الشيفرة اللاتينية داخل النص العربي حتى لا ينقلب ترتيبها */
   function fmt(v) {
     var t = esc(v);
@@ -206,7 +214,7 @@
             '<button class="' + (isReg ? 'on' : '') + '" data-act="tab" data-tab="register">حساب جديد</button>' +
           '</div>' +
           '<form data-form="auth" data-mode="' + tab + '">' +
-            '<div class="field"><label>الاسم كما في كشف الحضور</label><input id="fName" autocomplete="name" placeholder="مثال: سارة محمود"></div>' +
+            '<div class="field"><label>الاسم</label><input id="fName" autocomplete="name" placeholder="اكتب اسمك"></div>' +
             '<div class="field"><label>' + (isReg ? 'اختر كودًا سريًا (٤ أحرف أو أرقام)' : 'كود الدخول') + '</label><input id="fCode" type="password" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="••••"></div>' +
             '<button class="btn block" type="submit">' + (isReg ? 'إنشاء الحساب والبدء' : 'دخول') + '</button>' +
             '<div class="err" id="authErr"></div>' +
@@ -255,10 +263,10 @@
         '<a class="card subj" style="--c:' + esc(s.color) + '" href="#/s/' + encodeURIComponent(s.id) + '">' +
           '<span class="bar"></span>' +
           '<div class="top"><span class="ic">' + esc(s.icon || '📘') + '</span>' +
-            '<div><h3>' + fmt(s.name) + '</h3><div class="meta">' + num(s.lessonCount) + ' دروس</div></div>' +
+            '<div><h3>' + fmt(s.name) + '</h3><div class="meta">' + arLessons(s.lessonCount) + '</div></div>' +
           '</div>' +
           '<div class="pbar"><i style="width:' + s.percent + '%"></i></div>' +
-          '<div class="foot"><span>' + num(s.doneCount) + ' / ' + num(s.lessonCount) + ' درسًا</span>' +
+          '<div class="foot"><span>أنجزت ' + num(s.doneCount) + ' من ' + arLessons(s.lessonCount) + '</span>' +
             (s.certificate ? '<span class="chip ok">شهادة ✓</span>'
               : s.finalPassed ? '<span class="chip warn">الامتحان ناجح</span>'
               : '<span>' + s.percent + '%</span>') +
@@ -291,7 +299,7 @@
         : '<span class="chip gray">قريبًا</span>';
       var inner = '<span class="un">' + num(u.n) + '</span>' +
         '<span class="ut"><b>' + fmt(u.title) + '</b>' +
-          '<span>' + num(u.lessons) + ' دروس · تبدأ من ص ' + num(u.page) + '</span></span>' + chip;
+          '<span>' + arLessons(u.lessons) + ' · تبدأ من ص ' + num(u.page) + '</span></span>' + chip;
       return u.sid
         ? '<a class="umap-row on" href="#/s/' + encodeURIComponent(u.sid) + '">' + inner + '</a>'
         : '<div class="umap-row">' + inner + '</div>';
@@ -310,7 +318,7 @@
         '<a class="lesson ' + (l.done ? 'done' : '') + '" href="#/l/' + encodeURIComponent(l.id) + '">' +
           '<span class="n">' + (l.done ? '✓' : num(l.order)) + '</span>' +
           '<span class="t"><b>' + fmt(l.title) + '</b>' +
-            '<span>' + (l.questionCount ? num(l.questionCount) + ' أسئلة' : 'لا اختبار بعد') +
+            '<span>' + (l.questionCount ? arQuestions(l.questionCount) : 'لا اختبار بعد') +
             (l.bookPages ? ' · كتاب ' + esc(l.bookPages) : '') + (l.hasVideo ? ' · فيديو' : '') + '</span></span>' +
           '<span class="go">' + (l.done ? 'مراجعة' : 'ابدأ') + ' →</span>' +
         '</a>';
@@ -321,7 +329,7 @@
         '<div class="row">' +
           '<div style="flex:1;min-width:200px">' +
             '<h3>الامتحان الشامل · ' + fmt(s.name) + '</h3>' +
-            '<p class="sub">' + num(d.final.questionCount) + ' أسئلة · النجاح من ' + num(me_pass()) + '%' +
+            '<p class="sub">' + arQuestions(d.final.questionCount) + ' · النجاح من ' + num(me_pass()) + '%' +
               (d.final.bestPercent !== null ? ' · أفضل نتيجة لك ' + num(d.final.bestPercent) + '%' : '') + '</p>' +
           '</div>' +
           (d.final.passed
@@ -348,7 +356,7 @@
       '<div class="crumb"><a href="#/home">الرئيسية</a> <span>›</span> <span>' + fmt(s.name) + '</span></div>' +
       '<div class="pagehead">' +
         '<div class="row"><span class="ic" style="width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-size:26px;background:#f1effc">' + esc(s.icon || '📘') + '</span>' +
-          '<div><h1>' + fmt(s.name) + '</h1><p class="sub">' + num(d.doneCount) + ' من ' + num(d.lessonCount) + ' دروس · ' + num(d.percent) + '%</p></div></div>' +
+          '<div><h1>' + fmt(s.name) + '</h1><p class="sub">' + num(d.doneCount) + ' من ' + arLessons(d.lessonCount) + ' · ' + num(d.percent) + '%</p></div></div>' +
         '<div class="ring" style="--p:' + d.percent + ';--c:' + esc(s.color) + '"><div>' + num(d.percent) + '%</div></div>' +
       '</div>' +
       (d.subject.description ? '<p class="sub" style="margin:-6px 0 18px;line-height:1.9">' + fmt(d.subject.description) + '</p>' : '') +
@@ -361,7 +369,7 @@
     return '<div class="card" style="margin-top:14px">' +
       '<div class="row"><div style="flex:1;min-width:220px">' +
         '<h3>تدريب سريع</h3>' +
-        '<p class="sub">10 أسئلة عشوائية من بنك أسئلة الوحدة (' + num(d.bank.questionCount) + ' سؤالًا) بتصحيح فوري وشرح لكل سؤال.</p></div>' +
+        '<p class="sub">10 أسئلة عشوائية من بنك أسئلة الوحدة (' + arQuestions(d.bank.questionCount) + ') بتصحيح فوري وشرح لكل سؤال.</p></div>' +
       '<button class="btn ghost" data-act="start" data-quiz="B:' + esc(d.subject.id) + '">ابدأ التدريب</button></div></div>';
   }
   function me_pass() { return (S.platform && S.platform.passPercent) || 60; }
@@ -388,14 +396,14 @@
         '<p class="sub">' + fmt(l.subjectName) + (l.bookPages ? ' · الكتاب ' + esc(l.bookPages) : '') + '</p></div>' +
         (l.done ? '<span class="chip ok">تم إنهاء الدرس ✓</span>' : '') +
       '</div>' +
-      videoBlock(l.videoUrl) +
+      (l.videoUrl || !window.StudyLocal ? videoBlock(l.videoUrl) : '') +
       (l.summary ? '<div class="card" style="margin-bottom:16px"><h3>ملخص الدرس</h3><p class="summary">' + esc(l.summary) + '</p></div>' : '') +
       (l.bodyHtml ? '<div class="card" style="margin-bottom:16px">' + l.bodyHtml + '</div>' : '') +
       (l.bookPages ? '<div style="margin-bottom:16px"><span class="bookpages">' + ico('book', 15) + ' صفحات الكتاب: ' + esc(l.bookPages) + '</span></div>' : '') +
       '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">' +
         '<div class="card">' +
           '<h3>اختبار الدرس</h3>' +
-          '<p class="sub">' + (q.questionCount ? num(q.questionCount) + ' أسئلة · تصحيح فوري وشرح لكل سؤال' : 'لم تُضف أسئلة لهذا الدرس بعد') + '</p>' +
+          '<p class="sub">' + (q.questionCount ? arQuestions(q.questionCount) + ' · تصحيح فوري وشرح لكل سؤال' : 'لم تُضف أسئلة لهذا الدرس بعد') + '</p>' +
           (q.bestPercent !== null ? '<div style="margin-top:10px"><span class="chip ' + (q.bestPercent >= me_pass() ? 'ok' : 'warn') + '">أفضل نتيجة ' + num(q.bestPercent) + '%</span></div>' : '') +
           '<div style="margin-top:14px">' +
             (q.questionCount ? '<button class="btn" data-act="start" data-quiz="' + esc(q.quizId) + '">' + (q.attempts ? 'أعد الاختبار' : 'ابدأ الاختبار') + '</button>' : '') +
