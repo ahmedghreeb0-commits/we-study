@@ -13,7 +13,7 @@ window.STUDY_CONTENT = {
     points: { lesson: 10, quizMax: 10, finalPass: 50, certificate: 50 }
   },
 
-  /* خريطة المنهج كما في كتاب الوزارة: 13 وحدة، 62 درسًا */
+  /* خريطة المنهج — مسار البرمجة والذكاء الاصطناعي (بدون وحدة الشبكات) */
   curriculum: [
     { n: 1,  title: 'ما هي المعلومات؟',                        page: 7,   lessons: 2,  status: 'ready', sid: 'u1' },
     { n: 2,  title: 'القوانين والحقوق في مجتمع المعلومات',       page: 16,  lessons: 3,  status: 'next'  },
@@ -22,12 +22,11 @@ window.STUDY_CONTENT = {
     { n: 5,  title: 'الاتصالات',                                 page: 53,  lessons: 3,  status: 'soon'  },
     { n: 6,  title: 'تصميم المعلومات',                           page: 61,  lessons: 10, status: 'soon'  },
     { n: 7,  title: 'الكمبيوترات',                               page: 97,  lessons: 3,  status: 'soon'  },
-    { n: 8,  title: 'الشبكات',                                   page: 108, lessons: 5,  status: 'soon'  },
-    { n: 9,  title: 'قواعد البيانات',                            page: 125, lessons: 3,  status: 'soon'  },
-    { n: 10, title: 'تحليل البيانات',                            page: 136, lessons: 6,  status: 'soon'  },
-    { n: 11, title: 'المحاكاة',                                  page: 154, lessons: 4,  status: 'soon'  },
-    { n: 12, title: 'البرمجة',                                   page: 168, lessons: 5,  status: 'soon'  },
-    { n: 13, title: 'الذكاء الاصطناعي التوليدي',                 page: 191, lessons: 12, status: 'soon'  }
+    { n: 8,  title: 'قواعد البيانات',                            page: 125, lessons: 3,  status: 'soon'  },
+    { n: 9,  title: 'تحليل البيانات',                            page: 136, lessons: 6,  status: 'soon'  },
+    { n: 10, title: 'المحاكاة',                                  page: 154, lessons: 4,  status: 'soon'  },
+    { n: 11, title: 'البرمجة',                                   page: 168, lessons: 5,  status: 'soon'  },
+    { n: 12, title: 'الذكاء الاصطناعي التوليدي',                 page: 191, lessons: 12, status: 'soon'  }
   ],
 
   subjects: [
