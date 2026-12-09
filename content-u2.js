@@ -338,6 +338,7 @@
       explanation: 'الاقتباس مسموح بشروط: الضرورة، وتمييز المادة، وذكر المصدر، وعدم التغيير، وأن يكون عملك هو الأساس.' }
   );
 
-  C.curriculum[1].status = 'ready';
-  C.curriculum[1].sid = 'u2';
+  C.curriculum.forEach(function (u) {
+    if (!u.sid && u.title.indexOf('القوانين والحقوق') === 0) { u.status = 'ready'; u.sid = 'u2'; }
+  });
 })();
