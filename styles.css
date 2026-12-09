@@ -232,3 +232,40 @@ bdi{unicode-bidi:isolate}
   .ring{width:88px;height:88px}
   .ring>div{width:70px;height:70px;font-size:18px}
 }
+
+/* ---------- شرح الدرس ---------- */
+.lesson-body{font-size:15px;line-height:2;color:#26233a}
+.lb-h{font-size:17px;margin:26px 0 10px;color:#2a1b4e;padding-inline-start:12px;border-inline-start:4px solid var(--brand);line-height:1.6}
+.lb-h:first-child{margin-top:0}
+.lb-p{margin:0 0 12px}
+.lb-list{margin:0 0 14px;padding-inline-start:22px}
+.lb-list li{margin-bottom:8px}
+.lb-terms{display:grid;gap:12px;margin:0 0 16px}
+.lb-term{background:#faf9ff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.lb-term-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.lb-term-h b{font-size:15.5px;color:#3a2d80}
+.lb-en{font-size:11.5px;background:#eceafb;color:#5b4fd6;padding:2px 8px;border-radius:999px;font-weight:600}
+.lb-term p{margin:0;font-size:14px;line-height:1.95;color:#3b3852}
+.lb-tablewrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:14px}
+.lb-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:420px}
+.lb-table th{background:#f3f1fd;color:#3a2d80;text-align:right;padding:11px 13px;font-size:13px}
+.lb-table td{padding:11px 13px;border-top:1px solid var(--line);line-height:1.8;vertical-align:top}
+.lb-note,.lb-tip,.lb-ex{border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;line-height:1.95}
+.lb-note{background:#eefaf5;border:1px solid #cdeee0}
+.lb-tip{background:#fff8e8;border:1px solid #f6e3b4}
+.lb-ex{background:#f2f6ff;border:1px solid #d7e3fb}
+.lb-note b,.lb-tip b,.lb-ex b{display:block;margin-bottom:4px;color:#2a1b4e}
+.lb-note p,.lb-tip p,.lb-ex p{margin:0}
+
+/* ---------- خريطة المنهج ---------- */
+.umap{padding:8px}
+.umap-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:13px;border-bottom:1px solid var(--line)}
+.umap-row:last-child{border-bottom:0}
+.umap-row.on{background:#f4f2ff}
+a.umap-row:hover{background:#eeebff}
+.umap-row .un{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#f1effc;color:#4b3fd0;display:grid;place-items:center;font-weight:800;font-size:13px}
+.umap-row.on .un{background:var(--brand);color:#fff}
+.umap-row .ut{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.umap-row .ut b{font-size:14px}
+.umap-row .ut span{font-size:11.5px;color:var(--muted)}
+@media(max-width:560px){.lesson-body{font-size:14.5px}}
