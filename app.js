@@ -318,7 +318,7 @@
     }
     if (general.length) {
       out += '<details class="card umap" style="margin-top:22px">' +
-        '<summary style="cursor:pointer;padding:16px;font-weight:700;font-size:16px">وحدات عامة (خارج المسار) · ' + num(general.length) + ' وحدة</summary>' +
+        '<summary style="cursor:pointer;padding:16px;font-weight:700;font-size:16px">وحدات عامة (خارج المسار) · ' + num(general.length) + (general.length === 1 ? ' وحدة' : ' وحدات') + '</summary>' +
         '<div style="padding:0 0 6px">' + general.map(row).join('') + '</div>' +
         '<p class="sub" style="padding:0 16px 14px">وحدات كتاب الوزارة العامة. محتوى الوحدة 1 و2 كامل ومتاح من هنا، والباقي يُضاف تباعًا بعد مسار البرمجة والذكاء الاصطناعي.</p>' +
         '</details>';
