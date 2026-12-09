@@ -13,20 +13,24 @@ window.STUDY_CONTENT = {
     points: { lesson: 10, quizMax: 10, finalPass: 50, certificate: 50 }
   },
 
-  /* خريطة المنهج — مسار البرمجة والذكاء الاصطناعي (بدون وحدة الشبكات) */
+  /* خريطة المنهج: وحدات المسار (البرمجة والذكاء الاصطناعي) ثم الوحدات العامة خارج المسار */
   curriculum: [
-    { n: 1,  title: 'ما هي المعلومات؟',                        page: 7,   lessons: 2,  status: 'ready', sid: 'u1' },
-    { n: 2,  title: 'القوانين والحقوق في مجتمع المعلومات',       page: 16,  lessons: 3,  status: 'next'  },
-    { n: 3,  title: 'أمن المعلومات',                            page: 29,  lessons: 5,  status: 'soon'  },
-    { n: 4,  title: 'تكنولوجيا المعلومات والمجتمع',              page: 48,  lessons: 1,  status: 'soon'  },
-    { n: 5,  title: 'الاتصالات',                                 page: 53,  lessons: 3,  status: 'soon'  },
-    { n: 6,  title: 'تصميم المعلومات',                           page: 61,  lessons: 10, status: 'soon'  },
-    { n: 7,  title: 'الكمبيوترات',                               page: 97,  lessons: 3,  status: 'soon'  },
-    { n: 8,  title: 'قواعد البيانات',                            page: 125, lessons: 3,  status: 'soon'  },
-    { n: 9,  title: 'تحليل البيانات',                            page: 136, lessons: 6,  status: 'soon'  },
-    { n: 10, title: 'المحاكاة',                                  page: 154, lessons: 4,  status: 'soon'  },
-    { n: 11, title: 'البرمجة',                                   page: 168, lessons: 5,  status: 'soon'  },
-    { n: 12, title: 'الذكاء الاصطناعي التوليدي',                 page: 191, lessons: 12, status: 'soon'  }
+    /* ---- مسار البرمجة والذكاء الاصطناعي ---- */
+    { n: 1,  title: 'البرمجة',                                   page: 168, lessons: 5,  status: 'next', track: true },
+    { n: 2,  title: 'مقدمة في الذكاء الاصطناعي',                  page: 0,   lessons: 2,  status: 'soon', track: true },
+    { n: 3,  title: 'الذكاء الاصطناعي التوليدي',                  page: 191, lessons: 12, status: 'soon', track: true },
+
+    /* ---- وحدات عامة (خارج المسار) ---- */
+    { n: 1,  title: 'ما هي المعلومات؟',                        page: 7,   lessons: 2,  status: 'ready', sid: 'u1', track: false },
+    { n: 2,  title: 'القوانين والحقوق في مجتمع المعلومات',       page: 16,  lessons: 3,  status: 'next',  track: false },
+    { n: 3,  title: 'أمن المعلومات',                            page: 29,  lessons: 5,  status: 'soon',  track: false },
+    { n: 4,  title: 'تكنولوجيا المعلومات والمجتمع',              page: 48,  lessons: 1,  status: 'soon',  track: false },
+    { n: 5,  title: 'الاتصالات',                                 page: 53,  lessons: 3,  status: 'soon',  track: false },
+    { n: 6,  title: 'تصميم المعلومات',                           page: 61,  lessons: 10, status: 'soon',  track: false },
+    { n: 7,  title: 'الكمبيوترات',                               page: 97,  lessons: 3,  status: 'soon',  track: false },
+    { n: 8,  title: 'قواعد البيانات',                            page: 125, lessons: 3,  status: 'soon',  track: false },
+    { n: 9,  title: 'تحليل البيانات',                            page: 136, lessons: 6,  status: 'soon',  track: false },
+    { n: 10, title: 'المحاكاة',                                  page: 154, lessons: 4,  status: 'soon',  track: false }
   ],
 
   subjects: [
