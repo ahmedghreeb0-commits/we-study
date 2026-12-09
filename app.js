@@ -259,7 +259,7 @@
     var me = await api('me', { token: S.token });
     S.me = me; S.student = me.student; S.platform = me.platform;
     var st = me.stats;
-    var cards = me.subjects.map(function (s) {
+    function cardOf(s) {
       return '' +
         '<a class="card subj" style="--c:' + esc(s.color) + '" href="#/s/' + encodeURIComponent(s.id) + '">' +
           '<span class="bar"></span>' +
@@ -273,7 +273,12 @@
               : '<span>' + s.percent + '%</span>') +
           '</div>' +
         '</a>';
-    }).join('');
+    }
+    var mapList = me.curriculum || (window.STUDY_CONTENT && window.STUDY_CONTENT.curriculum) || [];
+    var trackSids = mapList.filter(function (u) { return u.track && u.sid; })
+      .map(function (u) { return u.sid; });
+    var trackCards = me.subjects.filter(function (s) { return trackSids.indexOf(s.id) >= 0; }).map(cardOf).join('');
+    var generalCards = me.subjects.filter(function (s) { return trackSids.indexOf(s.id) < 0; }).map(cardOf).join('');
 
     app(shell('home', '' +
       '<div class="pagehead">' +
@@ -287,16 +292,15 @@
         '<div class="card stat"><span class="k">محاولاتك</span><span class="v">' + num(st.attempts) + '</span></div>' +
         '<div class="card stat"><span class="k">شهاداتك</span><span class="v">' + num(st.certificates) + '</span></div>' +
       '</div>' +
-      '<h2>الوحدات المتاحة</h2>' +
-      (cards ? '<div class="grid subjects">' + cards + '</div>' : '<div class="card empty">لا توجد وحدات بعد. أضف صفوفًا في ورقة Subjects.</div>') +
-      (function () {
-        var list = me.curriculum || (window.STUDY_CONTENT && window.STUDY_CONTENT.curriculum) || null;
-        return list ? curriculumMap(list) : '';
-      })()
+      (mapList.length
+        ? curriculumMap(mapList, trackCards, generalCards)
+        : ('<h2>الوحدات المتاحة</h2>' +
+           (trackCards ? '<div class="grid subjects">' + trackCards + '</div>'
+                       : '<div class="card empty">لا توجد وحدات بعد.</div>')))
     ));
   }
 
-  function curriculumMap(list) {
+  function curriculumMap(list, trackCards, generalCards) {
     function row(u) {
       var chip = u.status === 'ready' ? '<span class="chip ok">متاحة الآن</span>'
         : u.status === 'next' ? '<span class="chip warn">التالية</span>'
@@ -314,12 +318,16 @@
     if (track.length) {
       out += '<h2 style="margin-top:26px">مسار البرمجة والذكاء الاصطناعي</h2>' +
         '<div class="card umap">' + track.map(row).join('') + '</div>' +
-        '<p class="sub" style="margin-top:10px">هذا هو مسار المنصة: دروس وتدريبات البرمجة والذكاء الاصطناعي، وحدة وحدة، كل وحدة بشرح كامل وبنك أسئلة وامتحان.</p>';
+        (trackCards
+          ? '<h3 style="margin:20px 0 10px">الوحدات المتاحة</h3><div class="grid subjects">' + trackCards + '</div>'
+          : '<p class="sub" style="margin-top:10px">أول وحدة في المسار (البرمجة) قيد الإعداد وستظهر هنا فور جاهزيتها.</p>');
     }
     if (general.length) {
-      out += '<details class="card umap" style="margin-top:22px">' +
-        '<summary style="cursor:pointer;padding:16px;font-weight:700;font-size:16px">وحدات عامة (خارج المسار) · ' + num(general.length) + (general.length === 1 ? ' وحدة' : ' وحدات') + '</summary>' +
+      out += '<details class="card umap" style="margin-top:24px">' +
+        '<summary style="cursor:pointer;padding:16px;font-weight:700;font-size:16px">وحدات عامة (خارج المسار) · ' +
+          num(general.length) + (general.length === 1 ? ' وحدة' : ' وحدات') + '</summary>' +
         '<div style="padding:0 0 6px">' + general.map(row).join('') + '</div>' +
+        (generalCards ? '<div class="grid subjects" style="padding:0 12px 14px">' + generalCards + '</div>' : '') +
         '<p class="sub" style="padding:0 16px 14px">وحدات كتاب الوزارة العامة. محتوى الوحدة 1 و2 كامل ومتاح من هنا، والباقي يُضاف تباعًا بعد مسار البرمجة والذكاء الاصطناعي.</p>' +
         '</details>';
     }
