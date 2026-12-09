@@ -21,6 +21,8 @@
   var seq = 0;
   function api(action, params) {
     params = params || {};
+    /* وضع التدريب المحلي: يعمل الموقع كاملًا بدون خادم (local.js) */
+    if (!apiUrl() && window.StudyLocal) return window.StudyLocal.call(action, params);
     return new Promise(function (resolve, reject) {
       var base = apiUrl();
       if (!base) { reject(new Error('لم يُضبط رابط الخادم بعد')); return; }
@@ -101,6 +103,9 @@
   }
   function app(html) { document.getElementById('app').innerHTML = html; }
   function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function quizName(kind) {
+    return kind === 'final' ? 'الامتحان الشامل' : kind === 'practice' ? 'تدريب سريع' : 'اختبار الدرس';
+  }
   /* يعزل مقاطع الشيفرة اللاتينية داخل النص العربي حتى لا ينقلب ترتيبها */
   function fmt(v) {
     var t = esc(v);
@@ -192,8 +197,8 @@
       '<div class="auth"><div class="box">' +
         '<div class="hero">' +
           '<div class="logo">و</div>' +
-          '<h1>' + esc((S.platform && S.platform.name) || 'منصة مذاكرة') + '</h1>' +
-          '<p class="sub">' + esc((S.platform && S.platform.school) || '') + (S.platform && S.platform.grade ? ' · ' + esc(S.platform.grade) : '') + '</p>' +
+          '<h1>' + esc((S.platform && S.platform.name) || (window.STUDY_CONTENT && window.STUDY_CONTENT.platform.name) || 'منصة مذاكرة') + '</h1>' +
+          '<p class="sub">' + esc((S.platform && S.platform.school) || (window.STUDY_CONTENT && window.STUDY_CONTENT.platform.school) || '') + ((S.platform && S.platform.grade) || (window.STUDY_CONTENT && window.STUDY_CONTENT.platform.grade) ? ' · ' + esc((S.platform && S.platform.grade) || window.STUDY_CONTENT.platform.grade) : '') + '</p>' +
         '</div>' +
         '<div class="card">' +
           '<div class="tabs">' +
@@ -273,9 +278,27 @@
         '<div class="card stat"><span class="k">محاولاتك</span><span class="v">' + num(st.attempts) + '</span></div>' +
         '<div class="card stat"><span class="k">شهاداتك</span><span class="v">' + num(st.certificates) + '</span></div>' +
       '</div>' +
-      '<h2>المواد</h2>' +
-      (cards ? '<div class="grid subjects">' + cards + '</div>' : '<div class="card empty">لا توجد مواد بعد. أضف صفوفًا في ورقة Subjects.</div>')
+      '<h2>الوحدات المتاحة</h2>' +
+      (cards ? '<div class="grid subjects">' + cards + '</div>' : '<div class="card empty">لا توجد وحدات بعد. أضف صفوفًا في ورقة Subjects.</div>') +
+      (me.curriculum ? curriculumMap(me.curriculum) : '')
     ));
+  }
+
+  function curriculumMap(list) {
+    var rows = list.map(function (u) {
+      var chip = u.status === 'ready' ? '<span class="chip ok">متاحة الآن</span>'
+        : u.status === 'next' ? '<span class="chip warn">التالية</span>'
+        : '<span class="chip gray">قريبًا</span>';
+      var inner = '<span class="un">' + num(u.n) + '</span>' +
+        '<span class="ut"><b>' + fmt(u.title) + '</b>' +
+          '<span>' + num(u.lessons) + ' دروس · تبدأ من ص ' + num(u.page) + '</span></span>' + chip;
+      return u.sid
+        ? '<a class="umap-row on" href="#/s/' + encodeURIComponent(u.sid) + '">' + inner + '</a>'
+        : '<div class="umap-row">' + inner + '</div>';
+    }).join('');
+    return '<h2 style="margin-top:26px">خريطة المنهج — 13 وحدة</h2>' +
+      '<div class="card umap">' + rows + '</div>' +
+      '<p class="sub" style="margin-top:10px">المنهج كما في كتاب الوزارة (218 صفحة، 62 درسًا في الترم الأول). الوحدة المتاحة الآن كاملة بشرح واختبارات، والباقي يُضاف تباعًا.</p>';
   }
 
   /* ---------------- المادة ---------------- */
@@ -329,8 +352,17 @@
         '<div class="ring" style="--p:' + d.percent + ';--c:' + esc(s.color) + '"><div>' + num(d.percent) + '%</div></div>' +
       '</div>' +
       (d.subject.description ? '<p class="sub" style="margin:-6px 0 18px;line-height:1.9">' + fmt(d.subject.description) + '</p>' : '') +
-      '<h2>الدروس</h2>' + lessons + finalBox
+      '<h2>الدروس</h2>' + lessons + finalBox + bankBox(d)
     ));
+  }
+
+  function bankBox(d) {
+    if (!d.bank || d.bank.questionCount < 5) return '';
+    return '<div class="card" style="margin-top:14px">' +
+      '<div class="row"><div style="flex:1;min-width:220px">' +
+        '<h3>تدريب سريع</h3>' +
+        '<p class="sub">10 أسئلة عشوائية من بنك أسئلة الوحدة (' + num(d.bank.questionCount) + ' سؤالًا) بتصحيح فوري وشرح لكل سؤال.</p></div>' +
+      '<button class="btn ghost" data-act="start" data-quiz="B:' + esc(d.subject.id) + '">ابدأ التدريب</button></div></div>';
   }
   function me_pass() { return (S.platform && S.platform.passPercent) || 60; }
 
@@ -358,6 +390,7 @@
       '</div>' +
       videoBlock(l.videoUrl) +
       (l.summary ? '<div class="card" style="margin-bottom:16px"><h3>ملخص الدرس</h3><p class="summary">' + esc(l.summary) + '</p></div>' : '') +
+      (l.bodyHtml ? '<div class="card" style="margin-bottom:16px">' + l.bodyHtml + '</div>' : '') +
       (l.bookPages ? '<div style="margin-bottom:16px"><span class="bookpages">' + ico('book', 15) + ' صفحات الكتاب: ' + esc(l.bookPages) + '</span></div>' : '') +
       '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">' +
         '<div class="card">' +
@@ -404,8 +437,8 @@
     }).join('');
     var isLast = q.i === total - 1;
     app(shell('home', '' +
-      '<div class="crumb"><a href="#/home">الرئيسية</a> <span>›</span> <span>' + (q.kind === 'final' ? 'امتحان شامل' : 'اختبار درس') + '</span></div>' +
-      '<div class="pagehead"><div><h1>' + (q.kind === 'final' ? 'الامتحان الشامل' : 'اختبار الدرس') + '</h1>' +
+      '<div class="crumb"><a href="#/home">الرئيسية</a> <span>›</span> <span>' + quizName(q.kind) + '</span></div>' +
+      '<div class="pagehead"><div><h1>' + quizName(q.kind) + '</h1>' +
         '<p class="sub">سؤال ' + num(q.i + 1) + ' من ' + num(total) + ' · النجاح من ' + num(q.passPercent) + '%</p></div>' +
         '<div class="dots">' + dots + '</div></div>' +
       '<div class="card">' +
@@ -452,7 +485,7 @@
         '</div>';
     }).join('');
     app(shell('home', '' +
-      '<div class="pagehead"><div><h1>' + (r.kind === 'final' ? 'نتيجة الامتحان الشامل' : 'نتيجة اختبار الدرس') + '</h1>' +
+      '<div class="pagehead"><div><h1>نتيجة ' + quizName(r.kind) + '</h1>' +
         '<p class="sub">' + (r.passed ? 'ناجح ✓' : 'لم تصل لنسبة النجاح (' + num(r.passPercent) + '%)') + '</p></div></div>' +
       '<div class="card" style="margin-bottom:16px">' +
         '<div class="score">' +
@@ -650,7 +683,7 @@
     S.token = readLS(TOKEN_KEY);
 
     if (view === 'connect') { renderConnect(); return; }
-    if (!S.api) { renderConnect(); return; }
+    if (!S.api && !window.StudyLocal) { renderConnect(); return; }
     if (!S.token && view !== 'verify' && view !== 'teacher') { renderWelcome(); return; }
 
     try {
